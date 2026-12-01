@@ -7,15 +7,19 @@ from ._runtime import Page, _Transport
 
 DEFAULT_BASE_URL = "https://api.envelope.mx/v1"
 
-EventType = Literal["message.queued", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "inbox.created", "inbox.updated", "inbox.deleted", "domain.created", "domain.verified", "domain.deleted", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
+EventType = Literal["message.queued", "message.canceled", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.clicked", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "inbox.created", "inbox.updated", "inbox.deleted", "domain.created", "domain.verified", "domain.deleted", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
 """Every event type (the event catalog)."""
 
 APIKeyRow = TypedDict("APIKeyRow", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "workspaceId": str}, total=False)
 AliasView = TypedDict("AliasView", {"address": str, "createdAt": str, "firstSender": str, "flagged": bool, "id": str, "killedAt": str, "label": str, "lastReceivedAt": str, "lastSender": str, "mailboxId": str, "origin": str, "receivedCount": int, "sendersSeen": Any, "status": str, "tag": str}, total=False)
 Attachment = TypedDict("Attachment", {"contentBase64": str, "contentId": str, "contentType": str, "filename": str}, total=False)
+AutoReply = TypedDict("AutoReply", {"enabled": bool, "endsAt": str, "startsAt": str, "subject": str, "text": str}, total=False)
 AutomationAction = TypedDict("AutomationAction", {"endpointId": str, "folder": str, "labelId": str, "templateId": str, "to": list[str], "type": str}, total=False)
 AutomationInput = TypedDict("AutomationInput", {"actions": list["AutomationAction"], "conditions": "Condition", "description": str, "enabled": bool, "name": str, "priority": int, "trigger": str}, total=False)
-BodyView = TypedDict("BodyView", {"attachments": list["ParsedAttachment"], "cc": list[str], "date": str, "from": list[str], "html": str, "id": str, "imagesLoaded": bool, "linksUnwrapped": int, "messageId": str, "remoteImages": int, "subject": str, "text": str, "to": list[str], "trackersBlocked": list["TrackerBlock"], "truncated": bool, "unsubscribe": str}, total=False)
+BatchError = TypedDict("BatchError", {"code": str, "message": str, "status": int}, total=False)
+BatchItem = TypedDict("BatchItem", {"error": "BatchError", "index": int, "result": "SendResult"}, total=False)
+BatchMessage = TypedDict("BatchMessage", {"attachments": list["Attachment"], "bcc": list[str], "cc": list[str], "from": str, "fromName": str, "headers": dict[str, str], "html": str, "idempotencyKey": str, "inReplyTo": str, "locale": str, "sendAt": str, "signature": bool, "subject": str, "templateId": str, "text": str, "threadId": str, "to": list[str], "trackClicks": bool, "trackOpens": bool, "variables": dict[str, Any]}, total=False)
+BodyView = TypedDict("BodyView", {"attachments": list["ParsedAttachment"], "cc": list[str], "date": str, "from": list[str], "html": str, "id": str, "imagesLoaded": bool, "linksUnwrapped": int, "messageId": str, "remoteImages": int, "subject": str, "text": str, "to": list[str], "trackersBlocked": list["TrackerBlock"], "truncated": bool, "trust": "TrustView", "unsubscribe": str}, total=False)
 CapturedView = TypedDict("CapturedView", {"apiKeyId": str, "createdAt": str, "direction": str, "expiresAt": str, "from": str, "headers": dict[str, list[str]], "html": str, "id": str, "inboxId": str, "messageId": str, "raw": str, "sizeBytes": int, "subject": str, "text": str, "to": Any}, total=False)
 ClientServer = TypedDict("ClientServer", {"imapHost": str, "imapPort": int, "smtpHost": str, "smtpPort": int, "username": str}, total=False)
 Condition = TypedDict("Condition", {"all": list["Condition"], "any": list["Condition"], "field": str, "not": "Condition", "op": str, "value": Any}, total=False)
@@ -28,8 +32,10 @@ DryRunEvent = TypedDict("DryRunEvent", {"data": dict[str, Any], "type": str}, to
 EventRow = TypedDict("EventRow", {"chainDepth": int, "createdAt": str, "data": Any, "id": str, "messageRef": str, "resourceId": str, "resourceType": str, "source": str, "sourceRef": str, "status": str, "type": str, "workspaceId": str}, total=False)
 FolderChoice = TypedDict("FolderChoice", {"exclude": bool, "sourcePath": str, "sourceUser": str, "target": str}, total=False)
 FolderView = TypedDict("FolderView", {"count": int, "createdAt": str, "id": str, "inboxId": str, "name": str, "system": bool, "unread": int}, total=False)
+Forwarding = TypedDict("Forwarding", {"state": str, "to": str}, total=False)
+InboxSettings = TypedDict("InboxSettings", {"autoReply": "AutoReply", "forwarding": "Forwarding", "mailboxId": str, "signatureHtml": str, "signatureText": str}, total=False)
 InboxView = TypedDict("InboxView", {"address": str, "createdAt": str, "displayName": str, "domainId": str, "id": str, "localPart": str, "metadata": Any, "sandbox": bool}, total=False)
-IndexRow = TypedDict("IndexRow", {"auth": Any, "deleted": bool, "direction": str, "folder": str, "folderId": str, "from": str, "headerMessageId": str, "id": str, "inReplyTo": str, "labels": Any, "mailboxId": str, "messageId": str, "receivedAt": str, "resurfaceAt": str, "rev": int, "seen": bool, "simulated": bool, "sizeBytes": int, "spamScore": float, "starred": bool, "subject": str, "tag": str, "threadId": str, "to": Any, "trashedAt": str, "triageState": str, "updatedAt": str}, total=False)
+IndexRow = TypedDict("IndexRow", {"auth": Any, "deleted": bool, "direction": str, "folder": str, "folderId": str, "from": str, "headerMessageId": str, "id": str, "inReplyTo": str, "labels": Any, "mailboxId": str, "messageId": str, "receivedAt": str, "resurfaceAt": str, "rev": int, "seen": bool, "simulated": bool, "sizeBytes": int, "spamScore": float, "starred": bool, "subject": str, "surfacedAt": str, "tag": str, "threadId": str, "to": Any, "trashedAt": str, "triageState": str, "updatedAt": str}, total=False)
 LabelRow = TypedDict("LabelRow", {"color": str, "createdAt": str, "description": str, "id": str, "imapFolder": str, "mailboxId": str, "name": str}, total=False)
 MailboxAccessRow = TypedDict("MailboxAccessRow", {"createdAt": str, "grantedBy": str, "id": str, "mailboxId": str, "revokedAt": str, "rights": str, "userId": str}, total=False)
 MailboxRef = TypedDict("MailboxRef", {"address": str, "displayName": str, "hasAvatar": bool, "id": str, "kind": str, "mailboxKind": str, "policy": "Policy", "rights": str, "workspaceId": str}, total=False)
@@ -39,16 +45,18 @@ ParsedAttachment = TypedDict("ParsedAttachment", {"contentType": str, "filename"
 PersonChoice = TypedDict("PersonChoice", {"cohort": int, "deliveryEmail": str, "include": bool, "sourceUser": str, "targetLocalPart": str}, total=False)
 Policy = TypedDict("Policy", {"aliasesEnabled": bool, "assistantReadsMail": bool, "clientAccess": bool, "crmReadsMail": bool, "readReceiptsAllowed": bool, "recallEnabled": bool, "retentionDays": int, "sendLimitPerDay": int, "spamSensitivity": str}, total=False)
 ReadReceiptPrefRow = TypedDict("ReadReceiptPrefRow", {"allow": bool, "id": str, "mailboxId": str, "sender": str, "updatedAt": str}, total=False)
-RenderedTemplate = TypedDict("RenderedTemplate", {"html": str, "missing": list[str], "subject": str, "text": str, "version": int}, total=False)
+RenderedTemplate = TypedDict("RenderedTemplate", {"html": str, "locale": str, "missing": list[str], "subject": str, "text": str, "version": int}, total=False)
 ReplayResult = TypedDict("ReplayResult", {"queued": int}, total=False)
-SendResult = TypedDict("SendResult", {"id": str, "recipients": list[str], "status": str, "suppressed": list[str], "threadId": str}, total=False)
+SendResult = TypedDict("SendResult", {"id": str, "recipients": list[str], "sendAt": str, "status": str, "suppressed": list[str], "threadId": str}, total=False)
 SuppressionRow = TypedDict("SuppressionRow", {"address": str, "createdAt": str, "domainId": str, "id": str, "mailboxId": str, "reason": str, "workspaceId": str}, total=False)
+TemplateLocale = TypedDict("TemplateLocale", {"html": str, "subject": str, "text": str}, total=False)
 TemplateVariable = TypedDict("TemplateVariable", {"description": str, "name": str, "required": bool, "type": str}, total=False)
-TemplateVersionView = TypedDict("TemplateVersionView", {"createdAt": str, "createdBy": str, "html": str, "subject": str, "templateId": str, "text": str, "variables": list["TemplateVariable"], "version": int}, total=False)
-TemplateView = TypedDict("TemplateView", {"createdAt": str, "currentVersion": int, "html": str, "id": str, "name": str, "status": str, "subject": str, "text": str, "updatedAt": str, "variables": list["TemplateVariable"], "variablesUsed": list[str]}, total=False)
+TemplateVersionView = TypedDict("TemplateVersionView", {"createdAt": str, "createdBy": str, "html": str, "locales": dict[str, "TemplateLocale"], "subject": str, "templateId": str, "text": str, "variables": list["TemplateVariable"], "version": int}, total=False)
+TemplateView = TypedDict("TemplateView", {"createdAt": str, "currentVersion": int, "html": str, "id": str, "locales": dict[str, "TemplateLocale"], "name": str, "status": str, "subject": str, "text": str, "updatedAt": str, "variables": list["TemplateVariable"], "variablesUsed": list[str]}, total=False)
 ThreadView = TypedDict("ThreadView", {"archived": bool, "createdAt": str, "folders": list[str], "id": str, "inboxId": str, "labels": list[str], "lastMessageAt": str, "messageCount": int, "messages": list["IndexRow"], "participants": Any, "starred": bool, "subject": str, "unreadCount": int}, total=False)
 TrackerBlock = TypedDict("TrackerBlock", {"domain": str, "type": str}, total=False)
 TrackerEventRow = TypedDict("TrackerEventRow", {"blocked": bool, "createdAt": str, "id": str, "mailboxId": str, "messageId": str, "senderDomain": str, "trackerDomain": str, "trackerType": str}, total=False)
+TrustView = TypedDict("TrustView", {"domain": str, "international": bool, "looksLike": str, "verified": bool}, total=False)
 UsernameStatus = TypedDict("UsernameStatus", {"address": str, "available": bool, "detail": str, "reason": str, "username": str}, total=False)
 WebhookDeliveryRow = TypedDict("WebhookDeliveryRow", {"attemptLog": Any, "attempts": int, "createdAt": str, "endpointId": str, "eventId": str, "eventType": str, "id": str, "lastAttemptAt": str, "nextAttemptAt": str, "payload": Any, "status": str, "statusCode": int, "succeededAt": str}, total=False)
 WebhookEndpointView = TypedDict("WebhookEndpointView", {"consecutiveFailures": int, "createdAt": str, "description": str, "disabled": bool, "eventTypes": list[str], "failingSince": str, "filters": "WebhookFilters", "id": str, "secretRotatedAt": str, "url": str, "workspaceId": str}, total=False)
@@ -70,10 +78,11 @@ DomainsUpdatePolicyRequest = TypedDict("DomainsUpdatePolicyRequest", {"dailyQuot
 DraftsSaveDraftRequest = TypedDict("DraftsSaveDraftRequest", {"attachments": list["Attachment"], "cc": list[str], "inReplyTo": str, "mailboxId": str, "replaces": str, "subject": str, "text": str, "to": list[str]}, total=False)
 FoldersCreateRequest = TypedDict("FoldersCreateRequest", {"inboxId": str, "name": str}, total=False)
 FoldersUpdateRequest = TypedDict("FoldersUpdateRequest", {"name": str}, total=False)
-InboxUpdateRequest = TypedDict("InboxUpdateRequest", {"folder": str, "labels": list[str], "seen": bool, "starred": bool, "triageState": str}, total=False)
+InboxUpdateRequest = TypedDict("InboxUpdateRequest", {"folder": str, "labels": list[str], "resurfaceAt": str, "seen": bool, "starred": bool, "triageState": str}, total=False)
 InboxesCreateRequest = TypedDict("InboxesCreateRequest", {"displayName": str, "domainId": str, "localPart": str, "metadata": dict[str, Any]}, total=False)
 InboxesBulkRequest = TypedDict("InboxesBulkRequest", {"domainId": str, "localParts": list[str]}, total=False)
 InboxesUpdateRequest = TypedDict("InboxesUpdateRequest", {"displayName": str, "metadata": dict[str, Any]}, total=False)
+InboxesUpdateSettingRequest = TypedDict("InboxesUpdateSettingRequest", {"autoReply": "AutoReply", "forwardTo": str, "signatureHtml": str, "signatureText": str}, total=False)
 InboxesSimulateRequest = TypedDict("InboxesSimulateRequest", {"attachments": list["Attachment"], "from": str, "fromName": str, "html": str, "inReplyTo": str, "references": list[str], "subject": str, "text": str}, total=False)
 LabelsCreateRequest = TypedDict("LabelsCreateRequest", {"color": str, "description": str, "mailboxId": str, "name": str}, total=False)
 LabelsUpdateRequest = TypedDict("LabelsUpdateRequest", {"color": str, "description": str, "name": str}, total=False)
@@ -82,7 +91,8 @@ MailboxesGrantAccessRequest = TypedDict("MailboxesGrantAccessRequest", {"rights"
 MailboxesSetAvatarRequest = TypedDict("MailboxesSetAvatarRequest", {"dataBase64": str}, total=False)
 MailboxesCreateCredentialRequest = TypedDict("MailboxesCreateCredentialRequest", {"label": str}, total=False)
 MailboxesSetNameRequest = TypedDict("MailboxesSetNameRequest", {"displayName": str}, total=False)
-MessagesSendRequest = TypedDict("MessagesSendRequest", {"attachments": list["Attachment"], "bcc": list[str], "cc": list[str], "from": str, "fromName": str, "headers": dict[str, str], "html": str, "inReplyTo": str, "mailboxId": str, "subject": str, "templateId": str, "text": str, "threadId": str, "to": list[str], "variables": dict[str, Any]}, total=False)
+MessagesSendRequest = TypedDict("MessagesSendRequest", {"attachments": list["Attachment"], "bcc": list[str], "cc": list[str], "from": str, "fromName": str, "headers": dict[str, str], "html": str, "inReplyTo": str, "locale": str, "mailboxId": str, "sendAt": str, "signature": bool, "subject": str, "templateId": str, "text": str, "threadId": str, "to": list[str], "trackClicks": bool, "trackOpens": bool, "variables": dict[str, Any]}, total=False)
+MessagesSendBatchRequest = TypedDict("MessagesSendBatchRequest", {"messages": list["BatchMessage"]}, total=False)
 MessagesBulkRequest = TypedDict("MessagesBulkRequest", {"addLabels": list[str], "folder": str, "ids": list[str], "removeLabels": list[str], "seen": bool, "starred": bool}, total=False)
 MessagesPatchMessageRequest = TypedDict("MessagesPatchMessageRequest", {"addLabels": list[str], "folder": str, "removeLabels": list[str], "seen": bool, "starred": bool}, total=False)
 MigrationsCreateRequest = TypedDict("MigrationsCreateRequest", {"labelPolicy": str, "mode": str, "scope": str, "secret": str, "source": Any, "sourceKind": str}, total=False)
@@ -98,9 +108,9 @@ ProjectCreateKeyRequest = TypedDict("ProjectCreateKeyRequest", {"domainId": str,
 PushSubscribeRequest = TypedDict("PushSubscribeRequest", {"endpoint": str, "keys": dict[str, Any], "mailboxId": str}, total=False)
 PushUnsubscribeRequest = TypedDict("PushUnsubscribeRequest", {"endpoint": str}, total=False)
 SuppressionsAddRequest = TypedDict("SuppressionsAddRequest", {"address": str, "domainId": str, "reason": str}, total=False)
-TemplatesCreateRequest = TypedDict("TemplatesCreateRequest", {"html": str, "name": str, "subject": str, "text": str, "variables": list["TemplateVariable"]}, total=False)
-TemplatesUpdateRequest = TypedDict("TemplatesUpdateRequest", {"html": str, "name": str, "subject": str, "text": str, "variables": list["TemplateVariable"]}, total=False)
-TemplatesRenderRequest = TypedDict("TemplatesRenderRequest", {"draft": bool, "variables": dict[str, Any], "version": int}, total=False)
+TemplatesCreateRequest = TypedDict("TemplatesCreateRequest", {"html": str, "locales": dict[str, "TemplateLocale"], "name": str, "subject": str, "text": str, "variables": list["TemplateVariable"]}, total=False)
+TemplatesUpdateRequest = TypedDict("TemplatesUpdateRequest", {"html": str, "locales": dict[str, "TemplateLocale"], "name": str, "subject": str, "text": str, "variables": list["TemplateVariable"]}, total=False)
+TemplatesRenderRequest = TypedDict("TemplatesRenderRequest", {"draft": bool, "locale": str, "variables": dict[str, Any], "version": int}, total=False)
 ThreadsPatchThreadRequest = TypedDict("ThreadsPatchThreadRequest", {"addLabels": list[str], "archived": bool, "folder": str, "removeLabels": list[str], "seen": bool, "starred": bool}, total=False)
 WebhooksCreateRequest = TypedDict("WebhooksCreateRequest", {"description": str, "eventTypes": list[str], "filters": "WebhookFilters", "url": str}, total=False)
 WebhooksUpdateRequest = TypedDict("WebhooksUpdateRequest", {"description": str, "eventTypes": list[str], "filters": "WebhookFilters", "url": str}, total=False)
@@ -364,6 +374,10 @@ class InboxAPI:
         "Get a message's displayable body Fetched on demand, never stored by the Gateway. HTML is sanitized (scripts, forms, remote styles removed); tracking pixels are removed outright; remote images are blocked unless `images=proxy`, in which case they load through a signed privacy proxy."
         return self._t.request("GET", f"/inbox/{_q(id)}/body", query={"images": images}, headers={}, body=None, binary=False, paged=False)
 
+    def raw(self, id: str) -> Any:
+        "Download the original message (.eml) The message exactly as stored (RFC 5322), served as a message/rfc822 download."
+        return self._t.request("GET", f"/inbox/{_q(id)}/raw", query={}, headers={}, body=None, binary=False, paged=False)
+
 class InboxesAPI:
     def __init__(self, transport: _Transport) -> None:
         self._t = transport
@@ -391,6 +405,14 @@ class InboxesAPI:
     def delete(self, id: str) -> "InboxView":
         "Get (inboxes:read) or delete (inboxes:write) an inbox"
         return self._t.request("DELETE", f"/inboxes/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def get_setting(self, id: str) -> "InboxSettings":
+        "Get an inbox's settings"
+        return self._t.request("GET", f"/inboxes/{_q(id)}/settings", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def update_setting(self, id: str, body: InboxesUpdateSettingRequest) -> "InboxSettings":
+        "Change an inbox's settings The signature is added to every send from the inbox (text and HTML) unless the send passes signature: false. The auto-reply answers each sender at most once every 4 days, and never mailing lists, automatic mail or unauthenticated senders (RFC 3834). forwardTo emails that address a confirmation link; forwarding starts once it is followed, resending each message from th…"
+        return self._t.request("PUT", f"/inboxes/{_q(id)}/settings", query={}, headers={}, body=body, binary=False, paged=False)
 
     def simulate(self, id: str, body: InboxesSimulateRequest) -> "IndexRow":
         "Simulate an inbound message to a sandbox inbox (test mode) Writes the message into an inbox on the project's sandbox domain as if it had arrived: it is indexed, threaded (send inReplyTo / references to reply into a thread), emits message.received (data.simulated = true, authentication results none) and reaches your webhooks. Nothing touches the internet. Counts toward the test-mode daily cap (1…"
@@ -497,8 +519,12 @@ class MessagesAPI:
         return self._t.request("GET", f"/messages", query={"captured": captured, "cursor": cursor, "folder": folder, "from": from_, "inboxId": inbox_id, "label": label, "limit": limit, "since": since, "threadId": thread_id, "until": until}, headers={}, body=None, binary=False, paged=True)
 
     def send(self, body: MessagesSendRequest, *, idempotency_key: Optional[str] = None) -> "SendResult":
-        "Send a message Accepted (202) once durably queued; delivery is asynchronous — follow it with GET /messages/{id}/trace or webhooks. Send an Idempotency-Key header to make retries safe (24 h; reuse with a different body is 409). Use templateId + variables instead of subject/text/html to render a template."
+        "Send a message Accepted (202) once durably queued; delivery is asynchronous — follow it with GET /messages/{id}/trace or webhooks. Send an Idempotency-Key header to make retries safe (24 h; reuse with a different body is 409). Use templateId + variables instead of subject/text/html to render a template. Set sendAt (a minute to 30 days ahead) to schedule it; POST /messages/{id}/cancel stops it…"
         return self._t.request("POST", f"/messages", query={}, headers={"Idempotency-Key": idempotency_key}, body=body, binary=False, paged=False)
+
+    def send_batch(self, body: MessagesSendBatchRequest) -> list["BatchItem"]:
+        "Send up to 100 messages Each message is sent on its own, as POST /messages would (an idempotencyKey per message makes retries safe): the answer (207) lists, in order, each one's result or error."
+        return self._t.request("POST", f"/messages/batch", query={}, headers={}, body=body, binary=False, paged=False)
 
     def bulk(self, body: MessagesBulkRequest) -> list["IndexRow"]:
         "Organize up to 100 messages at once, in one transaction"
@@ -511,6 +537,10 @@ class MessagesAPI:
     def patch_message(self, id: str, body: MessagesPatchMessageRequest) -> list["IndexRow"]:
         "Organize a message in an inbox Set read or starred state (inboxes:write), move it to a system folder or a custom folder id (folders:write), add or remove labels (labels:write). Emits message.moved, message.labeled and message.unlabeled for each change."
         return self._t.request("PATCH", f"/messages/{_q(id)}", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def cancel(self, id: str) -> dict[str, Any]:
+        "Cancel a scheduled message Stops a message sent with sendAt before it goes; 409 once it is on its way."
+        return self._t.request("POST", f"/messages/{_q(id)}/cancel", query={}, headers={}, body=None, binary=False, paged=False)
 
     def trace(self, id: str) -> "MessageView":
         "Get a message, or (…/trace) its ordered event timeline"
@@ -773,7 +803,7 @@ class TemplatesAPI:
         return self._t.request("GET", f"/templates", query={"cursor": cursor, "limit": limit}, headers={}, body=None, binary=False, paged=True)
 
     def create(self, body: TemplatesCreateRequest) -> "TemplateView":
-        "Create a template (as a draft) subject, html and text are Handlebars-compatible: {{name}} (HTML-escaped in html), {{{raw}}}, {{#if}}/{{else}}, {{#unless}}, {{#each}} with @index/@key, {{#with}}, {{lookup}}. Partials and custom helpers are refused. `variables` is an optional schema (name, type, required). Publish it before sending with templateId. Scope templates:write."
+        "Create a template (as a draft) subject, html and text are Handlebars-compatible: {{name}} (HTML-escaped in html), {{{raw}}}, {{#if}}/{{else}}, {{#unless}}, {{#each}} with @index/@key, {{#with}}, {{lookup}}. Partials and custom helpers are refused. `variables` is an optional schema (name, type, required). `locales` holds the subject, html and text again per language tag; a send's locale picks th…"
         return self._t.request("POST", f"/templates", query={}, headers={}, body=body, binary=False, paged=False)
 
     def get(self, id: str) -> "TemplateView":
