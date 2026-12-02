@@ -7,10 +7,10 @@ from ._runtime import Page, _Transport
 
 DEFAULT_BASE_URL = "https://api.envelope.mx/v1"
 
-EventType = Literal["message.queued", "message.canceled", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.clicked", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "inbox.created", "inbox.updated", "inbox.deleted", "domain.created", "domain.verified", "domain.deleted", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
+EventType = Literal["message.queued", "message.canceled", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.clicked", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "inbox.created", "inbox.updated", "inbox.deleted", "subaccount.created", "subaccount.updated", "subaccount.deleted", "subaccount.suspended", "subaccount.resumed", "subaccount.limit_reached", "domain.created", "domain.verified", "domain.deleted", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
 """Every event type (the event catalog)."""
 
-APIKeyRow = TypedDict("APIKeyRow", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "workspaceId": str}, total=False)
+APIKeyRow = TypedDict("APIKeyRow", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "subaccountId": str, "workspaceId": str}, total=False)
 AliasView = TypedDict("AliasView", {"address": str, "createdAt": str, "firstSender": str, "flagged": bool, "id": str, "killedAt": str, "label": str, "lastReceivedAt": str, "lastSender": str, "mailboxId": str, "origin": str, "receivedCount": int, "sendersSeen": Any, "status": str, "tag": str}, total=False)
 Attachment = TypedDict("Attachment", {"contentBase64": str, "contentId": str, "contentType": str, "filename": str}, total=False)
 AutoReply = TypedDict("AutoReply", {"enabled": bool, "endsAt": str, "startsAt": str, "subject": str, "text": str}, total=False)
@@ -23,13 +23,13 @@ BodyView = TypedDict("BodyView", {"attachments": list["ParsedAttachment"], "cc":
 CapturedView = TypedDict("CapturedView", {"apiKeyId": str, "createdAt": str, "direction": str, "expiresAt": str, "from": str, "headers": dict[str, list[str]], "html": str, "id": str, "inboxId": str, "messageId": str, "raw": str, "sizeBytes": int, "subject": str, "text": str, "to": Any}, total=False)
 ClientServer = TypedDict("ClientServer", {"imapHost": str, "imapPort": int, "smtpHost": str, "smtpPort": int, "username": str}, total=False)
 Condition = TypedDict("Condition", {"all": list["Condition"], "any": list["Condition"], "field": str, "not": "Condition", "op": str, "value": Any}, total=False)
-CreatedAPIKey = TypedDict("CreatedAPIKey", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "secret": str, "workspaceId": str}, total=False)
+CreatedAPIKey = TypedDict("CreatedAPIKey", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "secret": str, "subaccountId": str, "workspaceId": str}, total=False)
 CreatedClientCredential = TypedDict("CreatedClientCredential", {"address": str, "createdAt": str, "id": str, "label": str, "lastUsedAt": str, "mailboxId": str, "prefix": str, "secret": str, "server": "ClientServer"}, total=False)
 CreatedWebhookEndpoint = TypedDict("CreatedWebhookEndpoint", {"consecutiveFailures": int, "createdAt": str, "description": str, "disabled": bool, "eventTypes": list[str], "failingSince": str, "filters": "WebhookFilters", "id": str, "secret": str, "secretRotatedAt": str, "url": str, "workspaceId": str}, total=False)
 DNSRecord = TypedDict("DNSRecord", {"host": str, "priority": int, "purpose": str, "reason": str, "required": bool, "status": str, "type": str, "value": str}, total=False)
-DomainView = TypedDict("DomainView", {"catchAllInboxId": str, "createdAt": str, "dkimRotatedAt": str, "dkimSelector": str, "dkimSelectorNext": str, "dnsRecords": list["DNSRecord"], "domain": str, "id": str, "lastCheckedAt": str, "managed": bool, "movedTo": str, "receivingReady": bool, "region": str, "sendingReady": bool, "status": str, "suspendedAt": str, "verifiedAt": str, "workspaceId": str}, total=False)
+DomainView = TypedDict("DomainView", {"catchAllInboxId": str, "createdAt": str, "dkimRotatedAt": str, "dkimSelector": str, "dkimSelectorNext": str, "dnsRecords": list["DNSRecord"], "domain": str, "id": str, "lastCheckedAt": str, "managed": bool, "movedTo": str, "receivingReady": bool, "region": str, "sendingReady": bool, "status": str, "subaccountId": str, "suspendedAt": str, "verifiedAt": str, "workspaceId": str}, total=False)
 DryRunEvent = TypedDict("DryRunEvent", {"data": dict[str, Any], "type": str}, total=False)
-EventRow = TypedDict("EventRow", {"chainDepth": int, "createdAt": str, "data": Any, "id": str, "messageRef": str, "resourceId": str, "resourceType": str, "source": str, "sourceRef": str, "status": str, "type": str, "workspaceId": str}, total=False)
+EventRow = TypedDict("EventRow", {"chainDepth": int, "createdAt": str, "data": Any, "id": str, "messageRef": str, "resourceId": str, "resourceType": str, "source": str, "sourceRef": str, "status": str, "subaccountId": str, "type": str, "workspaceId": str}, total=False)
 FolderChoice = TypedDict("FolderChoice", {"exclude": bool, "sourcePath": str, "sourceUser": str, "target": str}, total=False)
 FolderView = TypedDict("FolderView", {"count": int, "createdAt": str, "id": str, "inboxId": str, "name": str, "system": bool, "unread": int}, total=False)
 Forwarding = TypedDict("Forwarding", {"state": str, "to": str}, total=False)
@@ -48,6 +48,9 @@ ReadReceiptPrefRow = TypedDict("ReadReceiptPrefRow", {"allow": bool, "id": str, 
 RenderedTemplate = TypedDict("RenderedTemplate", {"html": str, "locale": str, "missing": list[str], "subject": str, "text": str, "version": int}, total=False)
 ReplayResult = TypedDict("ReplayResult", {"queued": int}, total=False)
 SendResult = TypedDict("SendResult", {"id": str, "recipients": list[str], "sendAt": str, "status": str, "suppressed": list[str], "threadId": str}, total=False)
+SubaccountRow = TypedDict("SubaccountRow", {"createdAt": str, "dailyMessages": int, "externalId": str, "id": str, "maxDomains": int, "maxMailboxes": int, "metadata": Any, "monthlyMessages": int, "name": str, "notifyEmail": str, "status": str, "suspendReason": str, "updatedAt": str}, total=False)
+SubaccountUsage = TypedDict("SubaccountUsage", {"days": list["SubaccountUsageDay"], "domains": int, "emails": int, "externalId": str, "mailboxes": int, "month": str, "received": int, "sent": int, "subaccountId": str}, total=False)
+SubaccountUsageDay = TypedDict("SubaccountUsageDay", {"day": str, "received": int, "sent": int}, total=False)
 SuppressionRow = TypedDict("SuppressionRow", {"address": str, "createdAt": str, "domainId": str, "id": str, "mailboxId": str, "reason": str, "workspaceId": str}, total=False)
 TemplateLocale = TypedDict("TemplateLocale", {"html": str, "subject": str, "text": str}, total=False)
 TemplateVariable = TypedDict("TemplateVariable", {"description": str, "name": str, "required": bool, "type": str}, total=False)
@@ -60,7 +63,7 @@ TrustView = TypedDict("TrustView", {"domain": str, "international": bool, "looks
 UsernameStatus = TypedDict("UsernameStatus", {"address": str, "available": bool, "detail": str, "reason": str, "username": str}, total=False)
 WebhookDeliveryRow = TypedDict("WebhookDeliveryRow", {"attemptLog": Any, "attempts": int, "createdAt": str, "endpointId": str, "eventId": str, "eventType": str, "id": str, "lastAttemptAt": str, "nextAttemptAt": str, "payload": Any, "status": str, "statusCode": int, "succeededAt": str}, total=False)
 WebhookEndpointView = TypedDict("WebhookEndpointView", {"consecutiveFailures": int, "createdAt": str, "description": str, "disabled": bool, "eventTypes": list[str], "failingSince": str, "filters": "WebhookFilters", "id": str, "secretRotatedAt": str, "url": str, "workspaceId": str}, total=False)
-WebhookFilters = TypedDict("WebhookFilters", {"domain": str, "inbox": str, "tag": str}, total=False)
+WebhookFilters = TypedDict("WebhookFilters", {"domain": str, "inbox": str, "subaccount_ids": list[str], "tag": str}, total=False)
 ApikeysCreateRequest = TypedDict("ApikeysCreateRequest", {"domainId": str, "inboxIds": list[str], "mode": str, "name": str, "scope": str, "scopes": list[str]}, total=False)
 AutomationsCreateRequest = TypedDict("AutomationsCreateRequest", {"actions": list["AutomationAction"], "conditions": "Condition", "description": str, "enabled": bool, "name": str, "priority": int, "trigger": str}, total=False)
 AutomationsTestDraftRequest = TypedDict("AutomationsTestDraftRequest", {"event": "DryRunEvent", "messageId": str, "rule": "AutomationInput"}, total=False)
@@ -107,6 +110,10 @@ PrivacySetReceiptPrefRequest = TypedDict("PrivacySetReceiptPrefRequest", {"allow
 ProjectCreateKeyRequest = TypedDict("ProjectCreateKeyRequest", {"domainId": str, "name": str, "scopes": list[str]}, total=False)
 PushSubscribeRequest = TypedDict("PushSubscribeRequest", {"endpoint": str, "keys": dict[str, Any], "mailboxId": str}, total=False)
 PushUnsubscribeRequest = TypedDict("PushUnsubscribeRequest", {"endpoint": str}, total=False)
+SubaccountsCreateRequest = TypedDict("SubaccountsCreateRequest", {"externalId": str, "metadata": dict[str, Any], "name": str, "notifyEmail": str}, total=False)
+SubaccountsUpdateRequest = TypedDict("SubaccountsUpdateRequest", {"externalId": str, "metadata": dict[str, Any], "name": str, "notifyEmail": str}, total=False)
+SubaccountsCreateKeyRequest = TypedDict("SubaccountsCreateKeyRequest", {"mode": str, "name": str, "scopes": list[str]}, total=False)
+SubaccountsSetLimitsRequest = TypedDict("SubaccountsSetLimitsRequest", {"dailyMessages": int, "maxDomains": int, "maxMailboxes": int, "monthlyMessages": int}, total=False)
 SuppressionsAddRequest = TypedDict("SuppressionsAddRequest", {"address": str, "domainId": str, "reason": str}, total=False)
 TemplatesCreateRequest = TypedDict("TemplatesCreateRequest", {"html": str, "locales": dict[str, "TemplateLocale"], "name": str, "subject": str, "text": str, "variables": list["TemplateVariable"]}, total=False)
 TemplatesUpdateRequest = TypedDict("TemplatesUpdateRequest", {"html": str, "locales": dict[str, "TemplateLocale"], "name": str, "subject": str, "text": str, "variables": list["TemplateVariable"]}, total=False)
@@ -754,6 +761,10 @@ class ProjectAPI:
         "Create key"
         return self._t.request("POST", f"/project/keys", query={}, headers={"Idempotency-Key": idempotency_key}, body=body, binary=False, paged=False)
 
+    def usage_csv(self, *, month: Optional[str] = None) -> str:
+        "Every sub-account's usage in a month, as CSV One row per sub-account and one for your own mail; the emails column adds up to the emails Envelope bills the project for that month. month is YYYY-MM. Scope subaccounts:read."
+        return self._t.request("GET", f"/project/usage/subaccounts.csv", query={"month": month}, headers={}, body=None, binary=False, paged=False)
+
 class PushAPI:
     def __init__(self, transport: _Transport) -> None:
         self._t = transport
@@ -777,6 +788,50 @@ class SendingAPI:
     def sending(self, *, domain: Optional[str] = None, from_: Optional[str] = None, group_by: Optional[str] = None, inbox: Optional[str] = None, interval: Optional[str] = None, metric: Optional[str] = None, tag: Optional[str] = None, template: Optional[str] = None, to: Optional[str] = None) -> Any:
         "Sending"
         return self._t.request("GET", f"/sending", query={"domain": domain, "from": from_, "groupBy": group_by, "inbox": inbox, "interval": interval, "metric": metric, "tag": tag, "template": template, "to": to}, headers={}, body=None, binary=False, paged=False)
+
+class SubaccountsAPI:
+    def __init__(self, transport: _Transport) -> None:
+        self._t = transport
+
+    def list(self, *, cursor: Optional[str] = None, external_id: Optional[str] = None, limit: Optional[str] = None, status: Optional[str] = None) -> Page[SubaccountRow]:
+        "List sub-accounts Oldest first; filter by external_id or status (active, suspended); pass meta.nextCursor back as `cursor`. Scope subaccounts:read."
+        return self._t.request("GET", f"/subaccounts", query={"cursor": cursor, "external_id": external_id, "limit": limit, "status": status}, headers={}, body=None, binary=False, paged=True)
+
+    def create(self, body: SubaccountsCreateRequest, *, idempotency_key: Optional[str] = None) -> "SubaccountRow":
+        "Create a sub-account A sub-account is one of your own customers: it owns domains (and through them mailboxes, inboxes, messages and events) and has its own keys, limits, usage and suspension. externalId is your id for it, unique in the project (409 conflict). Idempotency-Key replays the same body. Your plan's `subaccounts` allowance caps the count (409 plan_limit). Scope subaccounts:write."
+        return self._t.request("POST", f"/subaccounts", query={}, headers={"Idempotency-Key": idempotency_key}, body=body, binary=False, paged=False)
+
+    def get(self, id: str) -> "SubaccountRow":
+        "Get (by id or externalId) or delete a sub-account Deleting needs the sub-account to have no domains (409 subaccount_not_empty) and revokes its keys. Scopes subaccounts:read, subaccounts:write."
+        return self._t.request("GET", f"/subaccounts/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def update(self, id: str, body: SubaccountsUpdateRequest) -> "SubaccountRow":
+        "Change a sub-account's name, externalId, metadata or notifyEmail Fields left out are kept. Scope subaccounts:write."
+        return self._t.request("PATCH", f"/subaccounts/{_q(id)}", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def delete(self, id: str) -> "SubaccountRow":
+        "Get (by id or externalId) or delete a sub-account Deleting needs the sub-account to have no domains (409 subaccount_not_empty) and revokes its keys. Scopes subaccounts:read, subaccounts:write."
+        return self._t.request("DELETE", f"/subaccounts/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def create_key(self, id: str, body: SubaccountsCreateKeyRequest, *, idempotency_key: Optional[str] = None) -> "CreatedAPIKey":
+        "Make a key for a sub-account The key acts only for this sub-account: other sub-accounts' and your own resources answer 404. Its scopes are a subset of yours, never keys:write or subaccounts:*; it is in your key's mode, revoked with your key and when the sub-account is deleted. It may add domains to its sub-account. The secret is shown once. Scope keys:write or subaccounts:write."
+        return self._t.request("POST", f"/subaccounts/{_q(id)}/keys", query={}, headers={"Idempotency-Key": idempotency_key}, body=body, binary=False, paged=False)
+
+    def set_limits(self, id: str, body: SubaccountsSetLimitsRequest) -> "SubaccountRow":
+        "Set a sub-account's limits maxDomains, maxMailboxes, dailyMessages, monthlyMessages; null is no limit of its own below your plan's. Your plan is checked first, then the sub-account's: creates past a limit answer 409 subaccount_limit, sends 429 limit_reached with Retry-After; subaccount.limit_reached is sent once per limit and period. Its sending ramp and bounce and complaint thresholds are its …"
+        return self._t.request("PUT", f"/subaccounts/{_q(id)}/limits", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def resume(self, id: str) -> "SubaccountRow":
+        "Suspend or resume a sub-account Suspending stops every one of its domains on the mail-server (no sending, no receiving) with reason `business`; resuming starts them again. subaccount.suspended / subaccount.resumed follow. Scope subaccounts:write."
+        return self._t.request("POST", f"/subaccounts/{_q(id)}/resume", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def suspend(self, id: str) -> "SubaccountRow":
+        "Suspend or resume a sub-account Suspending stops every one of its domains on the mail-server (no sending, no receiving) with reason `business`; resuming starts them again. subaccount.suspended / subaccount.resumed follow. Scope subaccounts:write."
+        return self._t.request("POST", f"/subaccounts/{_q(id)}/suspend", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def usage(self, id: str, *, month: Optional[str] = None) -> "SubaccountUsage":
+        "A sub-account's usage in a month Billable emails as Envelope bills you for them (each recipient of a live send, each message delivered to an inbox), sent and received per day, and the domains and mailboxes it holds now. month is YYYY-MM (default this month, UTC). Scope subaccounts:read."
+        return self._t.request("GET", f"/subaccounts/{_q(id)}/usage", query={"month": month}, headers={}, body=None, binary=False, paged=False)
 
 class SuppressionsAPI:
     def __init__(self, transport: _Transport) -> None:
@@ -962,6 +1017,7 @@ class Envelope:
         self.project = ProjectAPI(t)
         self.push = PushAPI(t)
         self.sending = SendingAPI(t)
+        self.subaccounts = SubaccountsAPI(t)
         self.suppressions = SuppressionsAPI(t)
         self.templates = TemplatesAPI(t)
         self.threads = ThreadsAPI(t)
