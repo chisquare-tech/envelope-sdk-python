@@ -7,7 +7,7 @@ from ._runtime import Page, _Transport
 
 DEFAULT_BASE_URL = "https://api.envelope.mx/v1"
 
-EventType = Literal["message.queued", "message.canceled", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.clicked", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "inbox.created", "inbox.updated", "inbox.deleted", "subaccount.created", "subaccount.updated", "subaccount.deleted", "subaccount.suspended", "subaccount.resumed", "subaccount.limit_reached", "domain.created", "domain.verified", "domain.deleted", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
+EventType = Literal["message.queued", "message.canceled", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.clicked", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "inbox.created", "inbox.updated", "inbox.deleted", "project.brand_verified", "subaccount.created", "subaccount.updated", "subaccount.deleted", "subaccount.suspended", "subaccount.resumed", "subaccount.limit_reached", "domain.created", "domain.verified", "domain.deleted", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
 """Every event type (the event catalog)."""
 
 APIKeyRow = TypedDict("APIKeyRow", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "subaccountId": str, "workspaceId": str}, total=False)
@@ -20,6 +20,7 @@ BatchError = TypedDict("BatchError", {"code": str, "message": str, "status": int
 BatchItem = TypedDict("BatchItem", {"error": "BatchError", "index": int, "result": "SendResult"}, total=False)
 BatchMessage = TypedDict("BatchMessage", {"attachments": list["Attachment"], "bcc": list[str], "cc": list[str], "from": str, "fromName": str, "headers": dict[str, str], "html": str, "idempotencyKey": str, "inReplyTo": str, "locale": str, "sendAt": str, "signature": bool, "subject": str, "templateId": str, "text": str, "threadId": str, "to": list[str], "trackClicks": bool, "trackOpens": bool, "variables": dict[str, Any]}, total=False)
 BodyView = TypedDict("BodyView", {"attachments": list["ParsedAttachment"], "cc": list[str], "date": str, "from": list[str], "html": str, "id": str, "imagesLoaded": bool, "linksUnwrapped": int, "messageId": str, "remoteImages": int, "subject": str, "text": str, "to": list[str], "trackersBlocked": list["TrackerBlock"], "truncated": bool, "trust": "TrustView", "unsubscribe": str}, total=False)
+BrandView = TypedDict("BrandView", {"createdAt": str, "dkimSelector": str, "dmarcRua": str, "domain": str, "lastCheckedAt": str, "noticeSender": str, "noticeTemplates": Any, "records": list["DNSRecord"], "status": str, "updatedAt": str, "verifiedAt": str}, total=False)
 CapturedView = TypedDict("CapturedView", {"apiKeyId": str, "createdAt": str, "direction": str, "expiresAt": str, "from": str, "headers": dict[str, list[str]], "html": str, "id": str, "inboxId": str, "messageId": str, "raw": str, "sizeBytes": int, "subject": str, "text": str, "to": Any}, total=False)
 ClientServer = TypedDict("ClientServer", {"imapHost": str, "imapPort": int, "smtpHost": str, "smtpPort": int, "username": str}, total=False)
 Condition = TypedDict("Condition", {"all": list["Condition"], "any": list["Condition"], "field": str, "not": "Condition", "op": str, "value": Any}, total=False)
@@ -296,6 +297,10 @@ class DomainsAPI:
     def update_policy(self, id: str, body: DomainsUpdatePolicyRequest) -> Any:
         "Update policy"
         return self._t.request("PUT", f"/domains/{_q(id)}/policy", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def reissue(self, id: str) -> "DomainView":
+        "Move a sub-account's domain onto your brand For a domain made before your brand verified: its MX, SPF and DMARC records name your brand and a DKIM key under your brand's selector is staged; publish the new records and verify. The old ones keep working until then, and the old key retires a week after the new one signs. Scope domains:write."
+        return self._t.request("POST", f"/domains/{_q(id)}/records/reissue", query={}, headers={}, body=None, binary=False, paged=False)
 
     def resume(self, id: str) -> Any:
         "Resume"
@@ -752,6 +757,14 @@ class ProjectAPI:
     def project(self) -> Any:
         "Project"
         return self._t.request("GET", f"/project", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def get_brand(self) -> "BrandView":
+        "Get, or (POST …/check) check, your brand Your white-label brand: its domain, DKIM selector, DMARC reporting address, notice sender and templates, and the records to publish once under it (mx., spf., imap., smtp., mail., track.). Once they verify (project.brand_verified), your sub-accounts' new domains are made under the brand. It is set in the dashboard (with a fresh authenticator code) and c…"
+        return self._t.request("GET", f"/project/brand", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def check_brand(self) -> "BrandView":
+        "Get, or (POST …/check) check, your brand Your white-label brand: its domain, DKIM selector, DMARC reporting address, notice sender and templates, and the records to publish once under it (mx., spf., imap., smtp., mail., track.). Once they verify (project.brand_verified), your sub-accounts' new domains are made under the brand. It is set in the dashboard (with a fresh authenticator code) and c…"
+        return self._t.request("POST", f"/project/brand/check", query={}, headers={}, body=None, binary=False, paged=False)
 
     def list_keys(self) -> Any:
         "List keys"
