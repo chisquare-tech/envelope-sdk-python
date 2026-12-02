@@ -866,6 +866,10 @@ class UsageAPI:
         "Usage"
         return self._t.request("GET", f"/usage", query={}, headers={}, body=None, binary=False, paged=False)
 
+    def email_usage(self) -> Any:
+        "Email usage"
+        return self._t.request("GET", f"/usage/emails", query={}, headers={}, body=None, binary=False, paged=False)
+
 class WebhooksAPI:
     def __init__(self, transport: _Transport) -> None:
         self._t = transport
