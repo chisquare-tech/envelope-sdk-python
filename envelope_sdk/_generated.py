@@ -74,9 +74,7 @@ DomainsCreateRequest = TypedDict("DomainsCreateRequest", {"domain": str}, total=
 DomainsCatchAllRequest = TypedDict("DomainsCatchAllRequest", {"inboxId": str}, total=False)
 DomainsConnectRequest = TypedDict("DomainsConnectRequest", {"provider": str, "token": str, "zoneId": str}, total=False)
 DomainsCreateMailboxRequest = TypedDict("DomainsCreateMailboxRequest", {"displayName": str, "localPart": str}, total=False)
-DomainsDeleteMailboxRequest = TypedDict("DomainsDeleteMailboxRequest", {"displayName": str, "localPart": str}, total=False)
 DomainsCreateCredentialRequest = TypedDict("DomainsCreateCredentialRequest", {"label": str}, total=False)
-DomainsRevokeCredentialRequest = TypedDict("DomainsRevokeCredentialRequest", {"label": str}, total=False)
 DomainsMoveRequest = TypedDict("DomainsMoveRequest", {"to": str}, total=False)
 DomainsUpdatePolicyRequest = TypedDict("DomainsUpdatePolicyRequest", {"dailyQuota": int, "maxMessageBytes": int, "retentionDays": int, "spamQuarantineThreshold": float, "spamRejectThreshold": float}, total=False)
 DraftsSaveDraftRequest = TypedDict("DraftsSaveDraftRequest", {"attachments": list["Attachment"], "cc": list[str], "inReplyTo": str, "mailboxId": str, "replaces": str, "subject": str, "text": str, "to": list[str]}, total=False)
@@ -218,9 +216,9 @@ class DomainsAPI:
         "Get a domain, or (POST …/verify) re-check its DNS"
         return self._t.request("GET", f"/domains/{_q(id)}", query={}, headers={"X-Step-Up": x_step_up}, body=None, binary=False, paged=False)
 
-    def delete(self, id: str, *, x_step_up: Optional[str] = None) -> "DomainView":
-        "Get a domain, or (POST …/verify) re-check its DNS"
-        return self._t.request("DELETE", f"/domains/{_q(id)}", query={}, headers={"X-Step-Up": x_step_up}, body=None, binary=False, paged=False)
+    def delete(self, id: str, *, force: Optional[bool] = None, x_step_up: Optional[str] = None) -> Any:
+        "Remove a domain Mail to it and from it stops. A domain that still has mailboxes or inboxes is refused with 409 domain_not_empty unless force=true, which removes them too. A person in the dashboard confirms with a step-up. Scope domains:write."
+        return self._t.request("DELETE", f"/domains/{_q(id)}", query={"force": force}, headers={"X-Step-Up": x_step_up}, body=None, binary=False, paged=False)
 
     def catch_all(self, id: str, body: DomainsCatchAllRequest) -> Any:
         "Catch all"
@@ -270,9 +268,9 @@ class DomainsAPI:
         "Mailbox"
         return self._t.request("GET", f"/domains/{_q(id)}/mailboxes/{_q(mailbox_id)}", query={}, headers={"Idempotency-Key": idempotency_key}, body=None, binary=False, paged=False)
 
-    def delete_mailbox(self, id: str, mailbox_id: str, body: DomainsDeleteMailboxRequest, *, idempotency_key: Optional[str] = None) -> Any:
+    def delete_mailbox(self, id: str, mailbox_id: str) -> Any:
         "Delete mailbox"
-        return self._t.request("DELETE", f"/domains/{_q(id)}/mailboxes/{_q(mailbox_id)}", query={}, headers={"Idempotency-Key": idempotency_key}, body=body, binary=False, paged=False)
+        return self._t.request("DELETE", f"/domains/{_q(id)}/mailboxes/{_q(mailbox_id)}", query={}, headers={}, body=None, binary=False, paged=False)
 
     def credentials(self, id: str, mailbox_id: str, *, x_step_up: Optional[str] = None) -> Any:
         "Credentials"
@@ -282,9 +280,9 @@ class DomainsAPI:
         "Create credential"
         return self._t.request("POST", f"/domains/{_q(id)}/mailboxes/{_q(mailbox_id)}/credentials", query={}, headers={"X-Step-Up": x_step_up}, body=body, binary=False, paged=False)
 
-    def revoke_credential(self, id: str, mailbox_id: str, credential_id: str, body: DomainsRevokeCredentialRequest, *, x_step_up: Optional[str] = None) -> Any:
+    def revoke_credential(self, id: str, mailbox_id: str, credential_id: str, *, x_step_up: Optional[str] = None) -> Any:
         "Revoke credential"
-        return self._t.request("DELETE", f"/domains/{_q(id)}/mailboxes/{_q(mailbox_id)}/credentials/{_q(credential_id)}", query={}, headers={"X-Step-Up": x_step_up}, body=body, binary=False, paged=False)
+        return self._t.request("DELETE", f"/domains/{_q(id)}/mailboxes/{_q(mailbox_id)}/credentials/{_q(credential_id)}", query={}, headers={"X-Step-Up": x_step_up}, body=None, binary=False, paged=False)
 
     def move(self, id: str, body: DomainsMoveRequest) -> Any:
         "Move"
@@ -826,9 +824,9 @@ class SubaccountsAPI:
         "Get (by id or externalId) or delete a sub-account Deleting needs the sub-account to have no domains (409 subaccount_not_empty) and revokes its keys. Scopes subaccounts:read, subaccounts:write."
         return self._t.request("DELETE", f"/subaccounts/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
 
-    def create_key(self, id: str, body: SubaccountsCreateKeyRequest, *, idempotency_key: Optional[str] = None) -> "CreatedAPIKey":
+    def create_key(self, id: str, body: SubaccountsCreateKeyRequest, *, idempotency_key: Optional[str] = None, x_step_up: Optional[str] = None) -> "CreatedAPIKey":
         "Make a key for a sub-account The key acts only for this sub-account: other sub-accounts' and your own resources answer 404. Its scopes are a subset of yours, never keys:write or subaccounts:*; it is in your key's mode, revoked with your key and when the sub-account is deleted. It may add domains to its sub-account. The secret is shown once. Scope keys:write or subaccounts:write."
-        return self._t.request("POST", f"/subaccounts/{_q(id)}/keys", query={}, headers={"Idempotency-Key": idempotency_key}, body=body, binary=False, paged=False)
+        return self._t.request("POST", f"/subaccounts/{_q(id)}/keys", query={}, headers={"Idempotency-Key": idempotency_key, "X-Step-Up": x_step_up}, body=body, binary=False, paged=False)
 
     def set_limits(self, id: str, body: SubaccountsSetLimitsRequest) -> "SubaccountRow":
         "Set a sub-account's limits maxDomains, maxMailboxes, dailyMessages, monthlyMessages; null is no limit of its own below your plan's. Your plan is checked first, then the sub-account's: creates past a limit answer 409 subaccount_limit, sends 429 limit_reached with Retry-After; subaccount.limit_reached is sent once per limit and period. Its sending ramp and bounce and complaint thresholds are its …"
