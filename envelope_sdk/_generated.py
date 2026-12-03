@@ -89,8 +89,8 @@ FoldersUpdateRequest = TypedDict("FoldersUpdateRequest", {"name": str}, total=Fa
 InboxUpdateRequest = TypedDict("InboxUpdateRequest", {"folder": str, "labels": list[str], "resurfaceAt": str, "seen": bool, "starred": bool, "triageState": str}, total=False)
 InboxesCreateRequest = TypedDict("InboxesCreateRequest", {"dailyLimit": int, "displayName": str, "domainId": str, "localPart": str, "metadata": dict[str, Any]}, total=False)
 InboxesBulkRequest = TypedDict("InboxesBulkRequest", {"domainId": str, "localParts": list[str]}, total=False)
+InboxesUpdatePutRequest = TypedDict("InboxesUpdatePutRequest", {"dailyLimit": int, "displayName": str, "metadata": dict[str, Any]}, total=False)
 InboxesUpdateRequest = TypedDict("InboxesUpdateRequest", {"dailyLimit": int, "displayName": str, "metadata": dict[str, Any]}, total=False)
-InboxesInboxesUpdatePatchInboxesIDRequest = TypedDict("InboxesInboxesUpdatePatchInboxesIDRequest", {"dailyLimit": int, "displayName": str, "metadata": dict[str, Any]}, total=False)
 InboxesUpdateSettingRequest = TypedDict("InboxesUpdateSettingRequest", {"autoReply": "AutoReply", "forwardTo": str, "signatureHtml": str, "signatureText": str}, total=False)
 InboxesSimulateRequest = TypedDict("InboxesSimulateRequest", {"attachments": list["Attachment"], "from": str, "fromName": str, "html": str, "inReplyTo": str, "references": list[str], "subject": str, "text": str}, total=False)
 LabelsCreateRequest = TypedDict("LabelsCreateRequest", {"color": str, "description": str, "mailboxId": str, "name": str}, total=False)
@@ -415,11 +415,11 @@ class InboxesAPI:
         "Get (inboxes:read) or delete (inboxes:write) an inbox GET returns health: the inbox's last 7 days of sending (sent, delivered, bounced, complained, their rates, sentToday) and whether its sending is paused, with the reason."
         return self._t.request("GET", f"/inboxes/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
 
-    def update(self, id: str, body: InboxesUpdateRequest) -> "InboxView":
+    def update_put(self, id: str, body: InboxesUpdatePutRequest) -> "InboxView":
         "Change an inbox's display name, metadata or daily limit (inboxes:write) dailyLimit sets the inbox's own daily sending limit; null removes it."
         return self._t.request("PUT", f"/inboxes/{_q(id)}", query={}, headers={}, body=body, binary=False, paged=False)
 
-    def inboxes_update_patch_inboxes_id(self, id: str, body: InboxesInboxesUpdatePatchInboxesIDRequest) -> "InboxView":
+    def update(self, id: str, body: InboxesUpdateRequest) -> "InboxView":
         "Change an inbox's display name, metadata or daily limit (inboxes:write) dailyLimit sets the inbox's own daily sending limit; null removes it."
         return self._t.request("PATCH", f"/inboxes/{_q(id)}", query={}, headers={}, body=body, binary=False, paged=False)
 
