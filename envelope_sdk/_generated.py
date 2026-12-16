@@ -11,6 +11,7 @@ EventType = Literal["message.queued", "message.canceled", "message.sent", "messa
 """Every event type (the event catalog)."""
 
 APIKeyRow = TypedDict("APIKeyRow", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "subaccountId": str, "workspaceId": str}, total=False)
+APIRequest = TypedDict("APIRequest", {"createdAt": str, "durationMs": int, "errorCode": str, "id": str, "keyId": str, "method": str, "mode": str, "resourceId": str, "route": str, "status": int, "subaccountId": str}, total=False)
 AliasView = TypedDict("AliasView", {"address": str, "createdAt": str, "firstSender": str, "flagged": bool, "id": str, "killedAt": str, "label": str, "lastReceivedAt": str, "lastSender": str, "mailboxId": str, "origin": str, "receivedCount": int, "sendersSeen": Any, "status": str, "tag": str}, total=False)
 Attachment = TypedDict("Attachment", {"contentBase64": str, "contentId": str, "contentType": str, "filename": str}, total=False)
 AutoReply = TypedDict("AutoReply", {"enabled": bool, "endsAt": str, "startsAt": str, "subject": str, "text": str}, total=False)
@@ -40,7 +41,7 @@ HostingLimits = TypedDict("HostingLimits", {"domains": int, "mailboxes": int}, t
 InboxHealth = TypedDict("InboxHealth", {"bounceRate": float, "bounced": int, "complained": int, "complaintRate": float, "delivered": int, "pausedAt": str, "reason": str, "resumeAllowed": bool, "sendingPaused": bool, "sent": int, "sentToday": int}, total=False)
 InboxSettings = TypedDict("InboxSettings", {"autoReply": "AutoReply", "forwarding": "Forwarding", "mailboxId": str, "signatureHtml": str, "signatureText": str}, total=False)
 InboxView = TypedDict("InboxView", {"address": str, "createdAt": str, "dailyLimit": int, "displayName": str, "domainId": str, "health": "InboxHealth", "id": str, "localPart": str, "metadata": Any, "sandbox": bool}, total=False)
-IndexRow = TypedDict("IndexRow", {"auth": Any, "deleted": bool, "direction": str, "folder": str, "folderId": str, "from": str, "headerMessageId": str, "id": str, "inReplyTo": str, "labels": Any, "mailboxId": str, "messageId": str, "receivedAt": str, "resurfaceAt": str, "rev": int, "seen": bool, "simulated": bool, "sizeBytes": int, "spamScore": float, "starred": bool, "status": str, "subject": str, "surfacedAt": str, "tag": str, "threadId": str, "to": Any, "trashedAt": str, "triageState": str, "updatedAt": str}, total=False)
+IndexRow = TypedDict("IndexRow", {"auth": Any, "deleted": bool, "direction": str, "folder": str, "folderId": str, "from": str, "headerMessageId": str, "id": str, "inReplyTo": str, "labels": Any, "mailboxId": str, "messageId": str, "receivedAt": str, "resurfaceAt": str, "rev": int, "seen": bool, "simulated": bool, "sizeBytes": int, "spamScore": float, "starred": bool, "status": str, "subject": str, "surfacedAt": str, "tag": str, "threadId": str, "to": Any, "trackersBlocked": int, "trashedAt": str, "triageState": str, "updatedAt": str}, total=False)
 KeyReach = TypedDict("KeyReach", {"derived": bool, "domainId": str, "id": str, "scopes": list[str]}, total=False)
 LabelRow = TypedDict("LabelRow", {"color": str, "createdAt": str, "description": str, "id": str, "imapFolder": str, "mailboxId": str, "name": str}, total=False)
 MailboxAccessRow = TypedDict("MailboxAccessRow", {"createdAt": str, "grantedBy": str, "id": str, "mailboxId": str, "revokedAt": str, "rights": str, "userId": str}, total=False)
@@ -50,6 +51,7 @@ MessageView = TypedDict("MessageView", {"attempts": int, "createdAt": str, "disp
 ParsedAttachment = TypedDict("ParsedAttachment", {"contentType": str, "filename": str, "index": int, "inline": bool, "size": int}, total=False)
 PersonChoice = TypedDict("PersonChoice", {"cohort": int, "deliveryEmail": str, "include": bool, "sourceUser": str, "targetLocalPart": str}, total=False)
 Policy = TypedDict("Policy", {"aliasesEnabled": bool, "assistantReadsMail": bool, "clientAccess": bool, "crmReadsMail": bool, "readReceiptsAllowed": bool, "recallEnabled": bool, "retentionDays": int, "sendLimitPerDay": int, "spamSensitivity": str}, total=False)
+ProjectSearchResult = TypedDict("ProjectSearchResult", {"events": list["EventRow"], "messages": list["IndexRow"]}, total=False)
 ProjectSending = TypedDict("ProjectSending", {"dailyLimit": int, "pausedAt": str, "sentToday": int, "stage": str}, total=False)
 ProjectView = TypedDict("ProjectView", {"id": str, "key": "KeyReach", "kind": str, "mode": str, "sending": "ProjectSending", "testMode": "TestModeUse", "usage": "Usage"}, total=False)
 ReadReceiptPrefRow = TypedDict("ReadReceiptPrefRow", {"allow": bool, "id": str, "mailboxId": str, "sender": str, "updatedAt": str}, total=False)
@@ -471,6 +473,14 @@ class LabelsAPI:
         "Delete a label The label is removed from every message that carried it; messages are not deleted."
         return self._t.request("DELETE", f"/labels/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
 
+class LogsAPI:
+    def __init__(self, transport: _Transport) -> None:
+        self._t = transport
+
+    def logs(self, *, cursor: Optional[str] = None, key: Optional[str] = None, limit: Optional[int] = None, method: Optional[str] = None, since: Optional[str] = None, status: Optional[str] = None, until: Optional[str] = None) -> Page[APIRequest]:
+        "List the requests your API keys made Newest first, kept 30 days: method, route (ids as placeholders, the first id in resourceId), status, error code and duration. Never bodies, headers, query strings or addresses; the dashboard's own requests are not recorded. Filter by status (2xx, 4xx, 5xx), method, key id and time (RFC 3339). Pass meta.nextCursor back as `cursor`. Scope logs:read."
+        return self._t.request("GET", f"/logs", query={"cursor": cursor, "key": key, "limit": limit, "method": method, "since": since, "status": status, "until": until}, headers={}, body=None, binary=False, paged=True)
+
 class MailAppsAPI:
     def __init__(self, transport: _Transport) -> None:
         self._t = transport
@@ -815,6 +825,14 @@ class PushAPI:
         "Unsubscribe"
         return self._t.request("POST", f"/push/unsubscribe", query={}, headers={}, body=body, binary=False, paged=False)
 
+class SearchAPI:
+    def __init__(self, transport: _Transport) -> None:
+        self._t = transport
+
+    def search(self, *, q: Optional[str] = None) -> "ProjectSearchResult":
+        "Search the project's messages and events One box, newest first, up to 10 of each: a message or event id finds it; an address finds messages from or to it and events for that recipient; an event type (message.bounced) lists those events; other text matches message subjects. Messages need scope messages:read, events events:read; a key with one sees that part only."
+        return self._t.request("GET", f"/search", query={"q": q}, headers={}, body=None, binary=False, paged=False)
+
 class SendingAPI:
     def __init__(self, transport: _Transport) -> None:
         self._t = transport
@@ -1041,6 +1059,7 @@ class Envelope:
         self.inbox = InboxAPI(t)
         self.inboxes = InboxesAPI(t)
         self.labels = LabelsAPI(t)
+        self.logs = LogsAPI(t)
         self.mail_apps = MailAppsAPI(t)
         self.mailboxes = MailboxesAPI(t)
         self.messages = MessagesAPI(t)
@@ -1050,6 +1069,7 @@ class Envelope:
         self.privacy = PrivacyAPI(t)
         self.project = ProjectAPI(t)
         self.push = PushAPI(t)
+        self.search = SearchAPI(t)
         self.sending = SendingAPI(t)
         self.subaccounts = SubaccountsAPI(t)
         self.suppressions = SuppressionsAPI(t)
