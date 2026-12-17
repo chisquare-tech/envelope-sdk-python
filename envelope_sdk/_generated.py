@@ -7,7 +7,7 @@ from ._runtime import Page, _Transport
 
 DEFAULT_BASE_URL = "https://api.envelope.mx/v1"
 
-EventType = Literal["message.queued", "message.canceled", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.clicked", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "inbox.created", "inbox.sending_paused", "inbox.sending_resumed", "inbox.updated", "inbox.deleted", "project.brand_verified", "subaccount.created", "subaccount.updated", "subaccount.deleted", "subaccount.suspended", "subaccount.resumed", "subaccount.limit_reached", "domain.created", "domain.verified", "domain.deleted", "domain.updated", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
+EventType = Literal["message.queued", "message.canceled", "message.sent", "message.delivered", "message.deferred", "message.bounced", "message.failed", "message.complained", "message.suppressed", "message.opened", "message.clicked", "message.received", "message.labeled", "message.unlabeled", "message.moved", "thread.created", "thread.updated", "thread.archived", "privacy.erasure_completed", "inbox.created", "inbox.sending_paused", "inbox.sending_resumed", "inbox.updated", "inbox.deleted", "project.brand_verified", "subaccount.created", "subaccount.updated", "subaccount.deleted", "subaccount.suspended", "subaccount.resumed", "subaccount.limit_reached", "domain.created", "domain.verified", "domain.deleted", "domain.updated", "domain.suspended", "domain.resumed", "domain.catch_all_updated", "domain.policy_updated", "domain.moved", "domain.health_degraded", "domain.health_alert", "domain.health_recovered", "domain.dkim_rotation_started", "domain.dkim_rotated", "domain.dkim_retired", "mailbox.created", "mailbox.deleted", "mailbox.access_granted", "mailbox.access_changed", "mailbox.access_revoked", "mailbox.app_password_created", "mailbox.app_password_revoked", "alias.created", "alias.sender_changed", "alias.killed", "alias.revived", "sending.paused", "sending.resumed", "sending.limit_raised", "automation.run_completed", "automation.run_failed", "webhook.disabled", "webhook.test", "apikey.created", "apikey.revoked", "workspace.created", "workspace.live", "policy.updated", "member.invited", "member.joined", "member.role_changed", "member.removed", "migration.started", "migration.mailbox_completed", "migration.mailbox_blocked", "migration.cutover_ready", "migration.failed", "migration.completed"]
 """Every event type (the event catalog)."""
 
 APIKeyRow = TypedDict("APIKeyRow", {"createdAt": str, "domainId": str, "id": str, "inboxIds": Any, "lastUsedAt": str, "mode": str, "name": str, "parentId": str, "prefix": str, "revokedAt": str, "scope": str, "scopes": Any, "subaccountId": str, "workspaceId": str}, total=False)
@@ -33,6 +33,7 @@ DomainTracking = TypedDict("DomainTracking", {"clicks": bool, "opens": bool}, to
 DomainTrackingPatch = TypedDict("DomainTrackingPatch", {"clicks": bool, "opens": bool}, total=False)
 DomainView = TypedDict("DomainView", {"catchAllInboxId": str, "createdAt": str, "dkimRotatedAt": str, "dkimSelector": str, "dkimSelectorNext": str, "dnsRecords": list["DNSRecord"], "domain": str, "id": str, "lastCheckedAt": str, "managed": bool, "metadata": Any, "movedTo": str, "receivingReady": bool, "region": str, "sendingReady": bool, "status": str, "subaccountId": str, "suspendedAt": str, "tracking": "DomainTracking", "verifiedAt": str, "workspaceId": str}, total=False)
 DryRunEvent = TypedDict("DryRunEvent", {"data": dict[str, Any], "type": str}, total=False)
+ErasureRow = TypedDict("ErasureRow", {"completedAt": str, "counts": Any, "createdAt": str, "error": str, "id": str, "status": str, "subaccountId": str}, total=False)
 EventRow = TypedDict("EventRow", {"chainDepth": int, "createdAt": str, "data": Any, "id": str, "messageRef": str, "resourceId": str, "resourceType": str, "source": str, "sourceRef": str, "status": str, "subaccountId": str, "type": str, "workspaceId": str}, total=False)
 FolderChoice = TypedDict("FolderChoice", {"exclude": bool, "sourcePath": str, "sourceUser": str, "target": str}, total=False)
 FolderView = TypedDict("FolderView", {"count": int, "createdAt": str, "id": str, "inboxId": str, "name": str, "system": bool, "unread": int}, total=False)
@@ -118,6 +119,7 @@ MigrationsCreateUploadRequest = TypedDict("MigrationsCreateUploadRequest", {"nam
 PersonalClaimRequest = TypedDict("PersonalClaimRequest", {"displayName": str, "username": str}, total=False)
 PersonalDeleteRequest = TypedDict("PersonalDeleteRequest", {"confirm": str}, total=False)
 PrivacyCreateAliasRequest = TypedDict("PrivacyCreateAliasRequest", {"label": str, "mailboxId": str, "tag": str}, total=False)
+PrivacyCreateErasureRequest = TypedDict("PrivacyCreateErasureRequest", {"email": str}, total=False)
 PrivacySetReceiptPrefRequest = TypedDict("PrivacySetReceiptPrefRequest", {"allow": bool, "mailboxId": str, "sender": str}, total=False)
 ProjectCreateKeyRequest = TypedDict("ProjectCreateKeyRequest", {"domainId": str, "name": str, "scopes": list[str]}, total=False)
 PushSubscribeRequest = TypedDict("PushSubscribeRequest", {"endpoint": str, "keys": dict[str, Any], "mailboxId": str}, total=False)
@@ -764,6 +766,14 @@ class PrivacyAPI:
     def revive_alias(self, id: str) -> "AliasView":
         "Kill or revive an alias"
         return self._t.request("POST", f"/privacy/aliases/{_q(id)}/revive", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def create_erasure(self, body: PrivacyCreateErasureRequest) -> "ErasureRow":
+        "Erase one person's data Starts erasing an email address from the project, or from the sub-account named by Envelope-Subaccount (a project's erasure covers its sub-accounts). In that scope the messages sent to or received from the address are deleted, including the stored copies of inbox mail, its drafts, test-mode captures and queued sends; the address leaves threads and is redacted in events a…"
+        return self._t.request("POST", f"/privacy/erasures", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def get_erasure(self, id: str) -> "ErasureRow":
+        "Get an erasure status is pending, running, completed or failed; counts says what was removed or redacted. Needs the privacy:write scope."
+        return self._t.request("GET", f"/privacy/erasures/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
 
     def list_receipt_prefs(self, *, mailbox_id: Optional[str] = None) -> list["ReadReceiptPrefRow"]:
         "List read-receipt preferences"
