@@ -8,8 +8,19 @@ version = "0.3.0"
 description = "The Envelope API for Python: send and receive mail, inboxes, domains, webhooks."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
+authors = [{ name = "Chisquare Technologies" }]
+keywords = ["envelope", "email", "mail", "inbox", "webhooks", "api"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://onenvelope.com"
+Documentation = "https://onenvelope.com/docs"
+Source = "https://github.com/chisquare-tech/envelope-sdk-python"
 
 [tool.setuptools]
 packages = ["envelope_sdk"]
