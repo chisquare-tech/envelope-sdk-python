@@ -20,7 +20,8 @@ AutomationInput = TypedDict("AutomationInput", {"actions": list["AutomationActio
 BatchError = TypedDict("BatchError", {"code": str, "message": str, "status": int}, total=False)
 BatchItem = TypedDict("BatchItem", {"error": "BatchError", "index": int, "result": "SendResult"}, total=False)
 BatchMessage = TypedDict("BatchMessage", {"attachments": list["Attachment"], "bcc": list[str], "cc": list[str], "from": str, "fromName": str, "headers": dict[str, str], "html": str, "idempotencyKey": str, "inReplyTo": str, "locale": str, "sendAt": str, "signature": bool, "subject": str, "templateId": str, "text": str, "threadId": str, "to": list[str], "trackClicks": bool, "trackOpens": bool, "variables": dict[str, Any]}, total=False)
-BodyView = TypedDict("BodyView", {"attachments": list["ParsedAttachment"], "cc": list[str], "date": str, "from": list[str], "html": str, "id": str, "imagesLoaded": bool, "linksUnwrapped": int, "messageId": str, "remoteImages": int, "subject": str, "text": str, "to": list[str], "trackersBlocked": list["TrackerBlock"], "truncated": bool, "trust": "TrustView", "unsubscribe": str}, total=False)
+BlockedSender = TypedDict("BlockedSender", {"address": str, "createdAt": str}, total=False)
+BodyView = TypedDict("BodyView", {"attachments": list["ParsedAttachment"], "cc": list[str], "date": str, "from": list[str], "html": str, "id": str, "imagesLoaded": bool, "linksUnwrapped": int, "messageId": str, "remoteImages": int, "replyTo": list[str], "subject": str, "text": str, "to": list[str], "trackersBlocked": list["TrackerBlock"], "truncated": bool, "trust": "TrustView", "unsubscribe": str}, total=False)
 BrandView = TypedDict("BrandView", {"createdAt": str, "dkimSelector": str, "dmarcRua": str, "domain": str, "lastCheckedAt": str, "noticeSender": str, "noticeTemplates": Any, "records": list["DNSRecord"], "status": str, "updatedAt": str, "verifiedAt": str}, total=False)
 CapturedView = TypedDict("CapturedView", {"apiKeyId": str, "createdAt": str, "direction": str, "expiresAt": str, "from": str, "headers": dict[str, list[str]], "html": str, "id": str, "inboxId": str, "messageId": str, "raw": str, "sizeBytes": int, "subject": str, "text": str, "to": Any}, total=False)
 ClientServer = TypedDict("ClientServer", {"imapHost": str, "imapPort": int, "smtpHost": str, "smtpPort": int, "username": str}, total=False)
@@ -35,14 +36,17 @@ DomainView = TypedDict("DomainView", {"catchAllInboxId": str, "createdAt": str, 
 DryRunEvent = TypedDict("DryRunEvent", {"data": dict[str, Any], "type": str}, total=False)
 ErasureRow = TypedDict("ErasureRow", {"completedAt": str, "counts": Any, "createdAt": str, "error": str, "id": str, "status": str, "subaccountId": str}, total=False)
 EventRow = TypedDict("EventRow", {"chainDepth": int, "createdAt": str, "data": Any, "id": str, "messageRef": str, "resourceId": str, "resourceType": str, "source": str, "sourceRef": str, "status": str, "subaccountId": str, "type": str, "workspaceId": str}, total=False)
+Filter = TypedDict("Filter", {"actions": "FilterActions", "createdAt": str, "enabled": bool, "id": str, "mailboxId": str, "match": "FilterMatch"}, total=False)
+FilterActions = TypedDict("FilterActions", {"archive": bool, "forward": bool, "labels": list[str], "markRead": bool, "star": bool, "trash": bool}, total=False)
+FilterMatch = TypedDict("FilterMatch", {"from": str, "subject": str, "to": str}, total=False)
 FolderChoice = TypedDict("FolderChoice", {"exclude": bool, "sourcePath": str, "sourceUser": str, "target": str}, total=False)
 FolderView = TypedDict("FolderView", {"count": int, "createdAt": str, "id": str, "inboxId": str, "name": str, "system": bool, "unread": int}, total=False)
-Forwarding = TypedDict("Forwarding", {"state": str, "to": str}, total=False)
+Forwarding = TypedDict("Forwarding", {"onlyFiltered": bool, "state": str, "to": str}, total=False)
 HostingLimits = TypedDict("HostingLimits", {"domains": int, "mailboxes": int}, total=False)
 InboxHealth = TypedDict("InboxHealth", {"bounceRate": float, "bounced": int, "complained": int, "complaintRate": float, "delivered": int, "pausedAt": str, "reason": str, "resumeAllowed": bool, "sendingPaused": bool, "sent": int, "sentToday": int}, total=False)
 InboxSettings = TypedDict("InboxSettings", {"autoReply": "AutoReply", "forwarding": "Forwarding", "mailboxId": str, "signatureHtml": str, "signatureText": str}, total=False)
 InboxView = TypedDict("InboxView", {"address": str, "createdAt": str, "dailyLimit": int, "displayName": str, "domainId": str, "health": "InboxHealth", "id": str, "localPart": str, "metadata": Any, "sandbox": bool}, total=False)
-IndexRow = TypedDict("IndexRow", {"auth": Any, "deleted": bool, "direction": str, "folder": str, "folderId": str, "from": str, "headerMessageId": str, "id": str, "inReplyTo": str, "labels": Any, "mailboxId": str, "messageId": str, "receivedAt": str, "resurfaceAt": str, "rev": int, "seen": bool, "simulated": bool, "sizeBytes": int, "spamScore": float, "starred": bool, "status": str, "subject": str, "surfacedAt": str, "tag": str, "threadId": str, "to": Any, "trackersBlocked": int, "trashedAt": str, "triageState": str, "updatedAt": str}, total=False)
+IndexRow = TypedDict("IndexRow", {"auth": Any, "deleted": bool, "direction": str, "folder": str, "folderId": str, "from": str, "fromName": str, "headerFrom": str, "headerMessageId": str, "id": str, "inReplyTo": str, "labels": Any, "mailboxId": str, "messageId": str, "muted": bool, "receivedAt": str, "resurfaceAt": str, "rev": int, "seen": bool, "sendAt": str, "simulated": bool, "sizeBytes": int, "spamScore": float, "starred": bool, "status": str, "subject": str, "surfacedAt": str, "tag": str, "threadId": str, "to": Any, "trackersBlocked": int, "trashedAt": str, "triageState": str, "updatedAt": str}, total=False)
 KeyReach = TypedDict("KeyReach", {"derived": bool, "domainId": str, "id": str, "scopes": list[str]}, total=False)
 LabelRow = TypedDict("LabelRow", {"color": str, "createdAt": str, "description": str, "id": str, "imapFolder": str, "mailboxId": str, "name": str}, total=False)
 MailboxAccessRow = TypedDict("MailboxAccessRow", {"createdAt": str, "grantedBy": str, "id": str, "mailboxId": str, "revokedAt": str, "rights": str, "userId": str}, total=False)
@@ -51,13 +55,14 @@ MailboxRow = TypedDict("MailboxRow", {"createdAt": str, "displayName": str, "dom
 MessageView = TypedDict("MessageView", {"attempts": int, "createdAt": str, "dispatchedAt": str, "id": str, "recipients": list[str], "status": str}, total=False)
 ParsedAttachment = TypedDict("ParsedAttachment", {"contentType": str, "filename": str, "index": int, "inline": bool, "size": int}, total=False)
 PersonChoice = TypedDict("PersonChoice", {"cohort": int, "deliveryEmail": str, "include": bool, "sourceUser": str, "targetLocalPart": str}, total=False)
-Policy = TypedDict("Policy", {"aliasesEnabled": bool, "assistantReadsMail": bool, "clientAccess": bool, "crmReadsMail": bool, "readReceiptsAllowed": bool, "recallEnabled": bool, "retentionDays": int, "sendLimitPerDay": int, "spamSensitivity": str}, total=False)
+Policy = TypedDict("Policy", {"aliasesEnabled": bool, "assistantReadsMail": bool, "clientAccess": bool, "readReceiptsAllowed": bool, "recallEnabled": bool, "retentionDays": int, "sendLimitPerDay": int, "spamSensitivity": str}, total=False)
 ProjectSearchResult = TypedDict("ProjectSearchResult", {"events": list["EventRow"], "messages": list["IndexRow"]}, total=False)
 ProjectSending = TypedDict("ProjectSending", {"dailyLimit": int, "pausedAt": str, "sentToday": int, "stage": str}, total=False)
 ProjectView = TypedDict("ProjectView", {"id": str, "key": "KeyReach", "kind": str, "mode": str, "sending": "ProjectSending", "testMode": "TestModeUse", "usage": "Usage"}, total=False)
 ReadReceiptPrefRow = TypedDict("ReadReceiptPrefRow", {"allow": bool, "id": str, "mailboxId": str, "sender": str, "updatedAt": str}, total=False)
 RenderedTemplate = TypedDict("RenderedTemplate", {"html": str, "locale": str, "missing": list[str], "subject": str, "text": str, "version": int}, total=False)
 ReplayResult = TypedDict("ReplayResult", {"queued": int}, total=False)
+ReplyTemplate = TypedDict("ReplyTemplate", {"html": str, "id": str, "mailboxId": str, "name": str, "text": str, "updatedAt": str}, total=False)
 SendResult = TypedDict("SendResult", {"id": str, "recipients": list[str], "sendAt": str, "status": str, "suppressed": list[str], "threadId": str}, total=False)
 SubaccountRow = TypedDict("SubaccountRow", {"createdAt": str, "dailyMessages": int, "externalId": str, "id": str, "maxDomains": int, "maxMailboxes": int, "metadata": Any, "monthlyMessages": int, "name": str, "notifyEmail": str, "rampMax": int, "rampStart": int, "status": str, "suspendReason": str, "updatedAt": str}, total=False)
 SubaccountUsage = TypedDict("SubaccountUsage", {"days": list["SubaccountUsageDay"], "domains": int, "emails": int, "externalId": str, "mailboxes": int, "month": str, "received": int, "sent": int, "subaccountId": str}, total=False)
@@ -90,15 +95,20 @@ DomainsCreateMailboxRequest = TypedDict("DomainsCreateMailboxRequest", {"display
 DomainsCreateCredentialRequest = TypedDict("DomainsCreateCredentialRequest", {"label": str}, total=False)
 DomainsMoveRequest = TypedDict("DomainsMoveRequest", {"to": str}, total=False)
 DomainsUpdatePolicyRequest = TypedDict("DomainsUpdatePolicyRequest", {"dailyQuota": int, "maxMessageBytes": int, "retentionDays": int, "spamQuarantineThreshold": float, "spamRejectThreshold": float}, total=False)
-DraftsSaveDraftRequest = TypedDict("DraftsSaveDraftRequest", {"attachments": list["Attachment"], "cc": list[str], "inReplyTo": str, "mailboxId": str, "replaces": str, "subject": str, "text": str, "to": list[str]}, total=False)
+DraftsSaveDraftRequest = TypedDict("DraftsSaveDraftRequest", {"attachments": list["Attachment"], "cc": list[str], "html": str, "inReplyTo": str, "mailboxId": str, "replaces": str, "subject": str, "text": str, "to": list[str]}, total=False)
 FoldersCreateRequest = TypedDict("FoldersCreateRequest", {"inboxId": str, "name": str}, total=False)
 FoldersUpdateRequest = TypedDict("FoldersUpdateRequest", {"name": str}, total=False)
-InboxUpdateRequest = TypedDict("InboxUpdateRequest", {"folder": str, "labels": list[str], "resurfaceAt": str, "seen": bool, "starred": bool, "triageState": str}, total=False)
+InboxUpdateRequest = TypedDict("InboxUpdateRequest", {"folder": str, "labels": list[str], "muted": bool, "resurfaceAt": str, "seen": bool, "starred": bool, "triageState": str}, total=False)
 InboxesCreateRequest = TypedDict("InboxesCreateRequest", {"dailyLimit": int, "displayName": str, "domainId": str, "localPart": str, "metadata": dict[str, Any]}, total=False)
 InboxesBulkRequest = TypedDict("InboxesBulkRequest", {"domainId": str, "localParts": list[str]}, total=False)
 InboxesUpdatePutRequest = TypedDict("InboxesUpdatePutRequest", {"dailyLimit": int, "displayName": str, "metadata": dict[str, Any]}, total=False)
 InboxesUpdateRequest = TypedDict("InboxesUpdateRequest", {"dailyLimit": int, "displayName": str, "metadata": dict[str, Any]}, total=False)
-InboxesUpdateSettingRequest = TypedDict("InboxesUpdateSettingRequest", {"autoReply": "AutoReply", "forwardTo": str, "signatureHtml": str, "signatureText": str}, total=False)
+InboxesBlockSenderRequest = TypedDict("InboxesBlockSenderRequest", {"address": str}, total=False)
+InboxesCreateFilterRequest = TypedDict("InboxesCreateFilterRequest", {"actions": "FilterActions", "enabled": bool, "match": "FilterMatch"}, total=False)
+InboxesUpdateFilterRequest = TypedDict("InboxesUpdateFilterRequest", {"actions": "FilterActions", "enabled": bool, "match": "FilterMatch"}, total=False)
+InboxesCreateReplyTemplateRequest = TypedDict("InboxesCreateReplyTemplateRequest", {"html": str, "name": str, "text": str}, total=False)
+InboxesUpdateReplyTemplateRequest = TypedDict("InboxesUpdateReplyTemplateRequest", {"html": str, "name": str, "text": str}, total=False)
+InboxesUpdateSettingRequest = TypedDict("InboxesUpdateSettingRequest", {"autoReply": "AutoReply", "forwardOnlyFiltered": bool, "forwardTo": str, "signatureHtml": str, "signatureText": str}, total=False)
 InboxesSimulateRequest = TypedDict("InboxesSimulateRequest", {"attachments": list["Attachment"], "from": str, "fromName": str, "html": str, "inReplyTo": str, "references": list[str], "subject": str, "text": str}, total=False)
 LabelsCreateRequest = TypedDict("LabelsCreateRequest", {"color": str, "description": str, "mailboxId": str, "name": str}, total=False)
 LabelsUpdateRequest = TypedDict("LabelsUpdateRequest", {"color": str, "description": str, "name": str}, total=False)
@@ -438,6 +448,50 @@ class InboxesAPI:
     def delete(self, id: str) -> "InboxView":
         "Get (inboxes:read) or delete (inboxes:write) an inbox GET returns health: the inbox's last 7 days of sending (sent, delivered, bounced, complained, their rates, sentToday) and whether its sending is paused, with the reason."
         return self._t.request("DELETE", f"/inboxes/{_q(id)}", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def list_blocked_senders(self, id: str) -> list["BlockedSender"]:
+        "List the senders an inbox blocks"
+        return self._t.request("GET", f"/inboxes/{_q(id)}/blocked-senders", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def block_sender(self, id: str, body: InboxesBlockSenderRequest) -> "BlockedSender":
+        "Block a sender Mail from the address goes to Spam as it arrives: it is not filtered, forwarded, answered or notified. Mail already received stays where it is."
+        return self._t.request("POST", f"/inboxes/{_q(id)}/blocked-senders", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def unblock_sender(self, id: str, *, address: Optional[str] = None) -> dict[str, bool]:
+        "Unblock a sender"
+        return self._t.request("DELETE", f"/inboxes/{_q(id)}/blocked-senders", query={"address": address}, headers={}, body=None, binary=False, paged=False)
+
+    def list_filters(self, id: str) -> list["Filter"]:
+        "List an inbox's filters"
+        return self._t.request("GET", f"/inboxes/{_q(id)}/filters", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def create_filter(self, id: str, body: InboxesCreateFilterRequest) -> "Filter":
+        "Add a filter to an inbox Applies to mail that arrives from now on, never to spam. Every match field that is set must be contained in the message's (case is ignored). Every filter that matches applies. forward sends the message to the inbox's forwarding address once that address has confirmed."
+        return self._t.request("POST", f"/inboxes/{_q(id)}/filters", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def update_filter(self, id: str, filter_id: str, body: InboxesUpdateFilterRequest) -> "Filter":
+        "Replace a filter"
+        return self._t.request("PUT", f"/inboxes/{_q(id)}/filters/{_q(filter_id)}", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def delete_filter(self, id: str, filter_id: str) -> Any:
+        "Delete a filter Mail the filter already handled stays as it is."
+        return self._t.request("DELETE", f"/inboxes/{_q(id)}/filters/{_q(filter_id)}", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def list_reply_templates(self, id: str) -> list["ReplyTemplate"]:
+        "List an inbox's reply templates"
+        return self._t.request("GET", f"/inboxes/{_q(id)}/reply-templates", query={}, headers={}, body=None, binary=False, paged=False)
+
+    def create_reply_template(self, id: str, body: InboxesCreateReplyTemplateRequest) -> "ReplyTemplate":
+        "Create a reply template"
+        return self._t.request("POST", f"/inboxes/{_q(id)}/reply-templates", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def update_reply_template(self, id: str, template_id: str, body: InboxesUpdateReplyTemplateRequest) -> "ReplyTemplate":
+        "Replace a reply template"
+        return self._t.request("PUT", f"/inboxes/{_q(id)}/reply-templates/{_q(template_id)}", query={}, headers={}, body=body, binary=False, paged=False)
+
+    def delete_reply_template(self, id: str, template_id: str) -> dict[str, bool]:
+        "Delete a reply template"
+        return self._t.request("DELETE", f"/inboxes/{_q(id)}/reply-templates/{_q(template_id)}", query={}, headers={}, body=None, binary=False, paged=False)
 
     def resume_sending(self, id: str) -> "InboxView":
         "Resume an inbox's sending An inbox whose bounces or complaints run high is paused (inbox.sending_paused); check its list, then resume it here. A second pause within 7 days answers 403 support_required: support resumes it. Scope inboxes:write."
